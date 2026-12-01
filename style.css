@@ -18,7 +18,8 @@ button:disabled { opacity: 0.4; }
 .check input { width: 22px; height: 22px; }
 
 /* 図面を描く場所：ブラウザの拡大・スクロールを止め、操作はすべてアプリで受ける */
-#board { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+/* 大きさは app.js が実際に見えている画面に合わせて決める（100vh は iPad Safari で実際より大きくなり、線がずれるため使わない） */
+#board { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
 
 #info { position: fixed; left: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 2; padding: 4px 10px; border-radius: 6px;
   background: rgba(36, 41, 47, 0.85); color: #fff; font: 12px/1.5 Menlo, Consolas, monospace; white-space: pre; pointer-events: none; }

@@ -35,11 +35,16 @@ const toPlan = (x, y) => ({ x: (x - view.tx) / view.s, y: (y - view.ty) / view.s
 const toolbarH = () => $('toolbar').getBoundingClientRect().height;
 
 // ================= 描画 =================
+// 板の見た目の大きさと、中の描画の大きさを、実際に見えている画面にぴったり合わせる
+// （ずれると、描いた線がペン先からずれて表示される）
 function resize() {
-  dpr = window.devicePixelRatio || 1;
-  cssW = window.innerWidth; cssH = window.innerHeight;
+  const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+  const d = window.devicePixelRatio || 1;
+  if (w === cssW && h === cssH && d === dpr) return;
+  dpr = d; cssW = w; cssH = h;
+  canvas.style.width = `${cssW}px`; canvas.style.height = `${cssH}px`;
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
-  render();
+  renderNow();
 }
 
 function fit() {
@@ -248,7 +253,8 @@ function record(e) {
 function showInfo() {
   info.textContent =
     `入力 ${stat.type}  筆圧 ${stat.pressure.toFixed(2)}  傾き ${stat.tilt}\n` +
-    `点の数 ${stat.rate}/秒  細かい点の取得 ${stat.coalesced ? 'あり' : 'なし'}  拡大 ${Math.round(view.s * 100)}%  線 ${strokes.length}本`;
+    `点の数 ${stat.rate}/秒  細かい点の取得 ${stat.coalesced ? 'あり' : 'なし'}  拡大 ${Math.round(view.s * 100)}%  線 ${strokes.length}本\n` +
+    `画面 ${cssW}×${cssH}  板 ${Math.round(canvas.getBoundingClientRect().width)}×${Math.round(canvas.getBoundingClientRect().height)}`;
 }
 
 // ================= ボタン =================
@@ -287,7 +293,10 @@ async function loadPlan() {
   return c;
 }
 
-window.addEventListener('resize', () => { resize(); });
+// 画面の回転・アドレスバーの出入りなどで大きさが変わったら合わせ直す
+window.addEventListener('resize', resize);
+window.visualViewport?.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 300));
 resize();
 updateButtons();
 fit();
